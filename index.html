@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Kasir</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0b0f1a;
+    color: #ffffff;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 650px;
+    margin: 40px auto;
+    background: #11162a;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 0 30px rgba(0, 207, 255, 0.3);
+}
+
+h1 {
+    text-align: center;
+    color: #00cfff;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #1a1f38;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: 2px solid #00cfff;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 8px;
+    border: none;
+    background: #00cfff;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 15px rgba(0, 207, 255, 0.6);
+}
+
+button:hover {
+    background: #00a6d6;
+    box-shadow: 0 0 25px rgba(0, 207, 255, 0.9);
+}
+
+.reset {
+    background: #444;
+    box-shadow: none;
+    color: white;
+}
+
+table {
+    width: 100%;
+    margin-top: 25px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #222;
+}
+
+th {
+    background: #0f1c3f;
+    color: #00cfff;
+}
+
+.total {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #00cfff;
+    text-align: right;
+}
+
+.hapus {
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>💳 Aplikasi Kasir</h1>
+
+    <input type="text" id="nama" placeholder="Nama Produk">
+    <input type="text" id="harga" placeholder="Harga (contoh: 25.000)">
+    <input type="number" id="jumlah" placeholder="Jumlah">
+
+    <button onclick="tambah()">Tambah Produk</button>
+    <button class="reset" onclick="resetData()">Reset Transaksi</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Produk</th>
+                <th>Harga</th>
+                <th>Qty</th>
+                <th>Total</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="list"></tbody>
+    </table>
+
+    <div class="total">
+        Total Bayar: Rp <span id="total">0</span>
+    </div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("kasirData")) || [];
+let totalBayar = 0;
+
+function formatRupiah(angka) {
+    return angka.toLocaleString("id-ID");
+}
+
+function render() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+    totalBayar = 0;
+
+    data.forEach((item, index) => {
+        let total = item.harga * item.jumlah;
+        totalBayar += total;
+
+        list.innerHTML += `
+            <tr>
+                <td>${item.nama}</td>
+                <td>Rp ${formatRupiah(item.harga)}</td>
+                <td>${item.jumlah}</td>
+                <td>Rp ${formatRupiah(total)}</td>
+                <td><button class="hapus" onclick="hapus(${index})">X</button></td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("total").innerText = formatRupiah(totalBayar);
+    localStorage.setItem("kasirData", JSON.stringify(data));
+}
+
+function tambah() {
+    let nama = document.getElementById("nama").value;
+    let hargaInput = document.getElementById("harga").value;
+    let jumlah = parseInt(document.getElementById("jumlah").value);
+
+    // HAPUS TITIK → AMAN DARI HILANG 0
+    let harga = parseInt(hargaInput.replace(/\./g, ""));
+
+    if (!nama || !harga || !jumlah) {
+        alert("Lengkapi semua data!");
+        return;
+    }
+
+    data.push({ nama, harga, jumlah });
+    render();
+
+    document.getElementById("nama").value = "";
+    document.getElementById("harga").value = "";
+    document.getElementById("jumlah").value = "";
+}
+
+function hapus(index) {
+    data.splice(index, 1);
+    render();
+}
+
+function resetData() {
+    if (confirm("Hapus semua transaksi?")) {
+        data = [];
+        render();
+    }
+}
+
+render();
+</script>
+
+</body>
+</html>
